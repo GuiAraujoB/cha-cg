@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Chá de Panela | Guilherme & Cristina</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #f8e9ef, #ffffff);
+    color: #444;
+}
+
+.container {
+    max-width: 480px;
+    margin: auto;
+    padding: 20px;
+}
+
+.card {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+}
+
+h1 {
+    text-align: center;
+    color: #b23a63;
+    margin-bottom: 5px;
+    font-weight: 500;
+}
+
+h2 {
+    text-align: center;
+    font-weight: normal;
+    color: #777;
+    margin-top: 0;
+}
+
+.mensagem {
+    text-align: center;
+    font-size: 15px;
+    color: #666;
+    margin: 15px 0 25px;
+    font-style: italic;
+}
+
+input, button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border-radius: 12px;
+    border: 1px solid #ddd;
+    font-size: 15px;
+}
+
+button {
+    background: #b23a63;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #9e3056;
+}
+
+.presente {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #faf4f7;
+    padding: 12px 14px;
+    border-radius: 12px;
+    margin-top: 10px;
+}
+
+.presente label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.presente input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #b23a63;
+}
+
+.presente span {
+    font-size: 15px;
+}
+
+.bloqueado {
+    opacity: 0.6;
+}
+
+.status {
+    font-size: 12px;
+    color: #999;
+    margin-left: 6px;
+}
+
+.adm {
+    background: #f3f3f3;
+    padding: 15px;
+    border-radius: 14px;
+    margin-top: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="card" id="telaLogin">
+    <h1>💖 Chá de Panela</h1>
+    <h2>Guilherme & Cristina</h2>
+
+    <div class="mensagem">
+        Sua presença é muito importante para nós
+    </div>
+
+    <input id="usuario" placeholder="Usuário">
+    <input id="senha" type="password" placeholder="Senha">
+    <button onclick="fazerLogin()">Entrar</button>
+</div>
+
+<div class="card" id="telaSite" style="display:none;">
+    <h1>🎁 Lista de Presentes</h1>
+    <div id="lista"></div>
+    <button onclick="salvar()">Salvar escolha</button>
+
+    <div class="adm" id="areaAdm" style="display:none;">
+        <h3>Área Administrativa</h3>
+        <input id="novoPresente" placeholder="Novo presente">
+        <button onclick="addPresente()">Adicionar presente</button>
+    </div>
+</div>
+
+</div>
+
+<script>
+const USER = "convidado";
+const PASS = "1234";
+const ADM_USER = "admin";
+const ADM_PASS = "admin123";
+
+let isAdm = false;
+
+let presentes = JSON.parse(localStorage.getItem("presentes")) || [
+    { nome: "Jogo de Panelas", escolhido: false },
+    { nome: "Liquidificador", escolhido: false },
+    { nome: "Conjunto de Copos", escolhido: false }
+];
+
+function fazerLogin() {
+    const u = usuario.value;
+    const s = senha.value;
+
+    if (u === USER && s === PASS) {
+        isAdm = false;
+    } else if (u === ADM_USER && s === ADM_PASS) {
+        isAdm = true;
+        areaAdm.style.display = "block";
+    } else {
+        alert("Usuário ou senha inválidos");
+        return;
+    }
+
+    telaLogin.style.display = "none";
+    telaSite.style.display = "block";
+    render();
+}
+
+function render() {
+    lista.innerHTML = "";
+
+    presentes.forEach((p, i) => {
+        lista.innerHTML += `
+            <div class="presente ${p.escolhido ? "bloqueado" : ""}">
+                <label>
+                    <input type="checkbox"
+                        ${p.escolhido ? "checked disabled" : ""}
+                        onchange="toggle(${i})">
+                    <span>${p.nome}</span>
+                    ${p.escolhido && !isAdm ? `<span class="status">(já escolhido)</span>` : ""}
+                </label>
+                ${isAdm && p.escolhido ? `<button onclick="desmarcar(${i})">Desmarcar</button>` : ""}
+            </div>
+        `;
+    });
+}
+
+function toggle(i) {
+    presentes[i].escolhido = !presentes[i].escolhido;
+}
+
+function salvar() {
+    localStorage.setItem("presentes", JSON.stringify(presentes));
+    alert("Escolha salva com sucesso 💖");
+    render();
+}
+
+function desmarcar(i) {
+    presentes[i].escolhido = false;
+    salvar();
+}
+
+function addPresente() {
+    if (novoPresente.value.trim() === "") return;
+    presentes.push({ nome: novoPresente.value, escolhido: false });
+    novoPresente.value = "";
+    salvar();
+}
+</script>
+
+</body>
+</html>
